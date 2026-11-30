@@ -1,0 +1,66 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "wikipedia",
+  "name": { "ru": "Википедия", "en": "Wikipedia" },
+  "version": "1.0.1",
+  "minSlova": "1.0.11",
+  "description": {
+    "ru": "Коротко отвечает на «что такое…» и «кто такой…» по статье из Википедии.",
+    "en": "Answers \"what is…\" and \"who is…\" with the start of a Wikipedia article."
+  },
+  "icon": "book",
+  "permissions": {
+    "fetch": ["ru.wikipedia.org", "en.wikipedia.org"]
+  },
+  "actions": {
+    "term_search": {
+      "title": { "ru": "Что такое…", "en": "What is…" },
+      "description": {
+        "ru": "Находит статью в Википедии и показывает её первые предложения.",
+        "en": "Finds a Wikipedia article and shows its first sentences."
+      },
+      "icon": "book",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "What to look up, as spoken" }
+        },
+        "required": ["query"]
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "что такое {query}",
+          "кто такой {query}",
+          "кто такая {query}",
+          "кто такие {query}",
+          "расскажи про {query}",
+          "расскажи о {query}",
+          "расскажи об {query}",
+          "расскажи мне про {query}",
+          "расскажи мне о {query}",
+          "что ты знаешь о {query}",
+          "что ты знаешь про {query}",
+          "что значит {query}",
+          "что означает {query}",
+          "найди в википедии {query}",
+          "поищи в википедии {query}",
+          "посмотри в википедии {query}",
+          "википедия {query}"
+        ],
+        "en": [
+          "what is {query}",
+          "what's {query}",
+          "what are {query}",
+          "who is {query}",
+          "who's {query}",
+          "who was {query}",
+          "who were {query}",
+          "tell me about {query}",
+          "search wikipedia for {query}",
+          "wikipedia {query}"
+        ]
+      }
+    }
+  }
+}

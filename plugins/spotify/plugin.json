@@ -1,0 +1,235 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "spotify",
+  "name": { "ru": "Spotify", "en": "Spotify" },
+  "version": "1.0.2",
+  "minSlova": "1.0.11",
+  "description": {
+    "ru": "Музыка в Spotify: включить, пауза, треки, песня или плейлист по названию, музыка на колонке по её имени. Нужен свой Client ID и вход в Spotify. AppleScript нужен для запасного пути: когда Spotify по сети не может (нет активного устройства или вход не выполнен), плагин управляет приложением Spotify на этом Mac.",
+    "en": "Spotify: play, pause, skip, a song or playlist by name, music on a speaker by its nickname. Needs your own Client ID and a Spotify sign-in. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
+  },
+  "icon": "brand-spotify",
+  "permissions": {
+    "fetch": ["api.spotify.com"],
+    "oauth": true,
+    "oauthHosts": ["api.spotify.com"],
+    "applescript": true
+  },
+  "oauth": {
+    "authorizeUrl": "https://accounts.spotify.com/authorize",
+    "tokenUrl": "https://accounts.spotify.com/api/token",
+    "scopes": ["user-read-playback-state", "user-modify-playback-state"]
+  },
+  "actions": {
+    "play_music": {
+      "title": { "ru": "Включить музыку", "en": "Play music" },
+      "description": {
+        "ru": "Продолжает музыку или включает песню, исполнителя, альбом или плейлист по названию.",
+        "en": "Resumes music, or plays a song, artist, album or playlist by name."
+      },
+      "icon": "player-play",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "What to play, as spoken: a song, artist, album or playlist name" },
+          "kind": { "type": "string", "enum": ["track", "artist", "album", "playlist"] },
+          "mood": { "type": "string", "enum": ["calm"] },
+          "uri": { "type": "string", "description": "A Spotify link or URI from the plugin's aliases" }
+        }
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "включи музыку",
+          "играй музыку",
+          "поставь музыку",
+          "продолжи музыку",
+          "возобнови музыку",
+          "включи спотифай",
+          { "phrase": "включи спокойную музыку", "args": { "mood": "calm" } },
+          { "phrase": "поставь спокойную музыку", "args": { "mood": "calm" } },
+          { "phrase": "поставь что-нибудь спокойное", "args": { "mood": "calm" } },
+          { "phrase": "включи что-нибудь спокойное", "args": { "mood": "calm" } },
+          { "phrase": "включи песню {query}", "args": { "kind": "track" } },
+          { "phrase": "поставь песню {query}", "args": { "kind": "track" } },
+          { "phrase": "включи трек {query}", "args": { "kind": "track" } },
+          { "phrase": "поставь трек {query}", "args": { "kind": "track" } },
+          { "phrase": "включи исполнителя {query}", "args": { "kind": "artist" } },
+          { "phrase": "включи артиста {query}", "args": { "kind": "artist" } },
+          { "phrase": "включи группу {query}", "args": { "kind": "artist" } },
+          { "phrase": "поставь группу {query}", "args": { "kind": "artist" } },
+          { "phrase": "включи музыку группы {query}", "args": { "kind": "artist" } },
+          { "phrase": "включи альбом {query}", "args": { "kind": "album" } },
+          { "phrase": "поставь альбом {query}", "args": { "kind": "album" } },
+          { "phrase": "включи плейлист {query}", "args": { "kind": "playlist" } },
+          { "phrase": "поставь плейлист {query}", "args": { "kind": "playlist" } }
+        ],
+        "en": [
+          "play music",
+          "play some music",
+          "resume music",
+          "resume the music",
+          { "phrase": "play calm music", "args": { "mood": "calm" } },
+          { "phrase": "play something calm", "args": { "mood": "calm" } },
+          { "phrase": "play the song {query}", "args": { "kind": "track" } },
+          { "phrase": "play song {query}", "args": { "kind": "track" } },
+          { "phrase": "play the track {query}", "args": { "kind": "track" } },
+          { "phrase": "play the artist {query}", "args": { "kind": "artist" } },
+          { "phrase": "play artist {query}", "args": { "kind": "artist" } },
+          { "phrase": "play the album {query}", "args": { "kind": "album" } },
+          { "phrase": "play album {query}", "args": { "kind": "album" } },
+          { "phrase": "play the playlist {query}", "args": { "kind": "playlist" } },
+          { "phrase": "play playlist {query}", "args": { "kind": "playlist" } }
+        ]
+      }
+    },
+    "pause_music": {
+      "title": { "ru": "Пауза", "en": "Pause music" },
+      "description": { "ru": "Ставит музыку в Spotify на паузу.", "en": "Pauses Spotify." },
+      "icon": "player-pause",
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "останови музыку",
+          "стоп музыка",
+          "выключи музыку",
+          "музыку на паузу",
+          "поставь музыку на паузу",
+          "поставь на паузу музыку",
+          "останови песню",
+          "пауза музыка"
+        ],
+        "en": ["pause music", "pause the music", "stop music", "stop the music", "pause the song"]
+      }
+    },
+    "next_track": {
+      "title": { "ru": "Следующий трек", "en": "Next track" },
+      "description": { "ru": "Переключает Spotify на следующий трек.", "en": "Skips to the next track in Spotify." },
+      "icon": "player-skip-forward",
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "следующий трек",
+          "следующая песня",
+          "следующую песню",
+          "включи следующий трек",
+          "включи следующую песню",
+          "переключи трек",
+          "переключи песню",
+          "пропусти трек",
+          "пропусти песню",
+          "дальше"
+        ],
+        "en": ["next track", "next song", "skip track", "skip song", "skip this song", "skip this track"]
+      }
+    },
+    "previous_track": {
+      "title": { "ru": "Предыдущий трек", "en": "Previous track" },
+      "description": { "ru": "Возвращает Spotify к предыдущему треку.", "en": "Goes back to the previous track in Spotify." },
+      "icon": "player-skip-back",
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "предыдущий трек",
+          "предыдущая песня",
+          "предыдущую песню",
+          "прошлый трек",
+          "прошлая песня",
+          "включи предыдущий трек",
+          "верни предыдущий трек",
+          "назад"
+        ],
+        "en": ["previous track", "previous song", "last track", "go back a track", "play the previous song"]
+      }
+    },
+    "play_on_device": {
+      "title": { "ru": "Музыка на устройстве", "en": "Play on a device" },
+      "description": {
+        "ru": "Переносит музыку на колонку, телефон или другой компьютер по его имени из настроек.",
+        "en": "Moves playback to a speaker, phone or another computer by its nickname from the settings."
+      },
+      "icon": "headphones",
+      "params": {
+        "type": "object",
+        "properties": { "query": { "type": "string", "description": "The device as spoken: a nickname, its Spotify name or its kind" } }
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "включи музыку на {query}",
+          "играй музыку на {query}",
+          "поставь музыку на {query}",
+          "переключи музыку на {query}",
+          "перенеси музыку на {query}",
+          "переведи музыку на {query}",
+          "включи спотифай на {query}"
+        ],
+        "en": [
+          "play music on {query}",
+          "play the music on {query}",
+          "move music to {query}",
+          "move the music to {query}",
+          "switch music to {query}",
+          "switch the music to {query}",
+          "transfer music to {query}"
+        ]
+      }
+    }
+  },
+  "settings": [
+    {
+      "key": "clientId",
+      "type": "string",
+      "label": { "ru": "Client ID вашего приложения Spotify", "en": "Client ID of your Spotify app" },
+      "hint": {
+        "ru": "Создайте приложение на developer.spotify.com с адресом возврата http://127.0.0.1/callback и скопируйте его Client ID.",
+        "en": "Create an app at developer.spotify.com with the redirect URI http://127.0.0.1/callback and copy its Client ID."
+      },
+      "default": ""
+    },
+    {
+      "key": "devices",
+      "type": "list",
+      "label": { "ru": "Имена устройств", "en": "Device nicknames" },
+      "fields": [
+        {
+          "key": "names",
+          "type": "string",
+          "label": { "ru": "Как называете (через запятую), например: колонка, кухня", "en": "What you call it (comma-separated), e.g. speaker, kitchen" }
+        },
+        {
+          "key": "device",
+          "type": "string",
+          "label": { "ru": "Имя устройства в Spotify", "en": "Its name in Spotify" }
+        }
+      ]
+    },
+    {
+      "key": "music_aliases",
+      "type": "list",
+      "label": { "ru": "Свои фразы для музыки", "en": "Your phrases for music" },
+      "fields": [
+        {
+          "key": "phrases",
+          "type": "string",
+          "label": { "ru": "Фразы (через запятую), например: включи любимый плейлист", "en": "Phrases (comma-separated), e.g. play my favourite playlist" }
+        },
+        {
+          "key": "link",
+          "type": "string",
+          "label": { "ru": "Ссылка Spotify на песню, альбом или плейлист", "en": "Spotify link to a song, album or playlist" }
+        }
+      ]
+    },
+    {
+      "key": "calm",
+      "type": "string",
+      "label": { "ru": "Спокойная музыка", "en": "Calm music" },
+      "hint": {
+        "ru": "Ссылка Spotify на плейлист или слова для поиска. Пусто: поиск плейлиста «calm».",
+        "en": "A Spotify playlist link or search words. Empty: a search for a “calm” playlist."
+      },
+      "default": ""
+    }
+  ]
+}

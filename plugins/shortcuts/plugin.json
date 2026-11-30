@@ -1,0 +1,101 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "shortcuts",
+  "name": { "ru": "Быстрые команды", "en": "Shortcuts" },
+  "version": "1.0.2",
+  "minSlova": "1.0.11",
+  "description": {
+    "ru": "Запускает быструю команду из одной папки, когда вы говорите её название. Пока в настройках не указана папка, плагин ничего не запускает.",
+    "en": "Runs a shortcut from one Shortcuts folder when you say its name. It runs nothing until you name the folder in its settings."
+  },
+  "icon": "rocket",
+  "permissions": {
+    "shortcuts": true
+  },
+  "actions": {
+    "run_shortcut": {
+      "title": { "ru": "Запустить быструю команду", "en": "Run a shortcut" },
+      "description": {
+        "ru": "Название быстрой команды из папки или ваша фраза из настроек запускает её.",
+        "en": "A shortcut's name, or your phrase from the settings, runs it."
+      },
+      "icon": "rocket",
+      "params": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The shortcut's name as the folder lists it" },
+          "query": { "type": "string", "description": "A shortcut's name as spoken; close spellings count" }
+        }
+      },
+      "phrases": {
+        "ru": [
+          "запусти быструю команду {query}",
+          "выполни быструю команду {query}",
+          "включи быструю команду {query}",
+          "быстрая команда {query}",
+          "запусти команду {query}",
+          "выполни команду {query}",
+          "запусти шорткат {query}",
+          "шорткат {query}"
+        ],
+        "en": [
+          "run shortcut {query}",
+          "run the shortcut {query}",
+          "run my shortcut {query}",
+          "start shortcut {query}",
+          "shortcut {query}"
+        ]
+      }
+    },
+    "refresh_shortcuts": {
+      "title": { "ru": "Обновить список быстрых команд", "en": "Refresh the shortcuts" },
+      "description": {
+        "ru": "Перечитывает папку, чтобы новые быстрые команды запускались по названию.",
+        "en": "Reads the folder again, so new shortcuts run by their names."
+      },
+      "icon": "list-check",
+      "phrases": {
+        "ru": [
+          "обнови быстрые команды",
+          "обнови список быстрых команд",
+          "обнови шорткаты",
+          "перечитай быстрые команды"
+        ],
+        "en": ["refresh shortcuts", "refresh my shortcuts", "update shortcuts", "reload shortcuts"]
+      }
+    }
+  },
+  "settings": [
+    {
+      "key": "folder",
+      "type": "string",
+      "label": { "ru": "Папка в «Быстрых командах»", "en": "Folder in Shortcuts" },
+      "hint": {
+        "ru": "Без неё плагин не работает. Запускаются только быстрые команды из этой папки.",
+        "en": "The plugin does nothing without it. Only the shortcuts in this folder run."
+      },
+      "default": ""
+    },
+    {
+      "key": "aliases",
+      "type": "list",
+      "label": { "ru": "Свои фразы для быстрых команд", "en": "Your phrases for shortcuts" },
+      "hint": {
+        "ru": "Фраза запускает быструю команду из папки; несколько фраз пишите через запятую.",
+        "en": "A phrase runs a shortcut from the folder; separate several phrases with commas."
+      },
+      "fields": [
+        {
+          "key": "phrases",
+          "type": "string",
+          "label": { "ru": "Фразы через запятую", "en": "Phrases, comma-separated" }
+        },
+        {
+          "key": "shortcut",
+          "type": "string",
+          "label": { "ru": "Быстрая команда из папки", "en": "Shortcut from the folder" }
+        }
+      ]
+    }
+  ]
+}

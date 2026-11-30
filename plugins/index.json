@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "home-scenes",
+      "name": {
+        "ru": "Сцены дома",
+        "en": "Home scenes"
+      },
+      "description": {
+        "ru": "Включает сцены умного дома голосом: сказанная фраза отправляет POST-запрос на адрес сцены. Сцены и их фразы задаются в настройках.",
+        "en": "Runs smart-home scenes by voice: a spoken phrase sends a POST request to the scene's address. Scenes and phrases are set in the settings."
+      },
+      "version": "1.0.2",
+      "minSlova": "1.0.11",
+      "icon": "home",
+      "permissions": {
+        "fetch": [
+          "*"
+        ]
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "722c1da834662cdeb19079eec461013f8964906f3ea53088103ac657ed62adbd"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "f2a9d3f28f508b9873f28ae59670489d3384e373931548677270c52c9ecd7adb"
+        }
+      ]
+    },
+    {
+      "id": "shortcuts",
+      "name": {
+        "ru": "Быстрые команды",
+        "en": "Shortcuts"
+      },
+      "description": {
+        "ru": "Запускает быструю команду из одной папки, когда вы говорите её название. Пока в настройках не указана папка, плагин ничего не запускает.",
+        "en": "Runs a shortcut from one Shortcuts folder when you say its name. It runs nothing until you name the folder in its settings."
+      },
+      "version": "1.0.2",
+      "minSlova": "1.0.11",
+      "icon": "rocket",
+      "permissions": {
+        "shortcuts": true
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "93dfadd39a02363e39c759b93228fd263ec4fe71ff8d1790177d721b6d505fb1"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "b70e3f638a297957f4ac412bc5cba9ad15907817e54d5436e840e370c61161d6"
+        }
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": {
+        "ru": "Spotify",
+        "en": "Spotify"
+      },
+      "description": {
+        "ru": "Музыка в Spotify: включить, пауза, треки, песня или плейлист по названию, музыка на колонке по её имени. Нужен свой Client ID и вход в Spotify. AppleScript нужен для запасного пути: когда Spotify по сети не может (нет активного устройства или вход не выполнен), плагин управляет приложением Spotify на этом Mac.",
+        "en": "Spotify: play, pause, skip, a song or playlist by name, music on a speaker by its nickname. Needs your own Client ID and a Spotify sign-in. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
+      },
+      "version": "1.0.2",
+      "minSlova": "1.0.11",
+      "icon": "brand-spotify",
+      "permissions": {
+        "fetch": [
+          "api.spotify.com"
+        ],
+        "oauth": true,
+        "oauthHosts": [
+          "api.spotify.com"
+        ],
+        "applescript": true
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "0b8fd19e28880ba7124eb853669ff423bfe06fd8394a282135fa65f1bb08a540"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "552b3b38ebd9f05a51104c26e6fcae226233c30bb5a53d062516ea92e1d5af9d"
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": {
+        "ru": "Погода",
+        "en": "Weather"
+      },
+      "description": {
+        "ru": "Погода сейчас и на завтра по данным Open-Meteo, без ключа.",
+        "en": "The weather now and tomorrow from Open-Meteo, no key needed."
+      },
+      "version": "1.0.2",
+      "minSlova": "1.0.11",
+      "icon": "cloud",
+      "permissions": {
+        "fetch": [
+          "api.open-meteo.com",
+          "geocoding-api.open-meteo.com"
+        ]
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "9b73d8988bb4e176b0c9f806aa6202c55270cf9da87758a9207492ab3a6243d8"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "63cac60873cf4163602a74eb76a62e26e5c4c0926b046b33a7b6f2868b7fee46"
+        }
+      ]
+    },
+    {
+      "id": "wikipedia",
+      "name": {
+        "ru": "Википедия",
+        "en": "Wikipedia"
+      },
+      "description": {
+        "ru": "Коротко отвечает на «что такое…» и «кто такой…» по статье из Википедии.",
+        "en": "Answers \"what is…\" and \"who is…\" with the start of a Wikipedia article."
+      },
+      "version": "1.0.1",
+      "minSlova": "1.0.11",
+      "icon": "book",
+      "permissions": {
+        "fetch": [
+          "ru.wikipedia.org",
+          "en.wikipedia.org"
+        ]
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "42dd6d2d4983d6d8a45234528ba476fc79618c60511f9b97c06e750e88a8d538"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "03c2ca847e5f8b888911f0788f623c5b9393b3ce98d6b342989be421e006a58d"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "weather",
+  "name": { "ru": "Погода", "en": "Weather" },
+  "version": "1.0.2",
+  "minSlova": "1.0.11",
+  "description": {
+    "ru": "Погода сейчас и на завтра по данным Open-Meteo, без ключа.",
+    "en": "The weather now and tomorrow from Open-Meteo, no key needed."
+  },
+  "icon": "cloud",
+  "permissions": {
+    "fetch": ["api.open-meteo.com", "geocoding-api.open-meteo.com"]
+  },
+  "actions": {
+    "weather": {
+      "title": { "ru": "Погода", "en": "Weather" },
+      "description": {
+        "ru": "Температура и небо сейчас, днём или завтра: в городе по умолчанию или в названном.",
+        "en": "Temperature and sky now, today or tomorrow, in the default or a named city."
+      },
+      "icon": "cloud-rain",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "The place as spoken, e.g. «Берлине»" },
+          "day": { "type": "string", "enum": ["today", "tomorrow"] }
+        }
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "погода",
+          "какая погода",
+          "какая сейчас погода",
+          "какая погода сейчас",
+          "погода сейчас",
+          "погода сегодня",
+          "какая погода сегодня",
+          "что с погодой",
+          "что там с погодой",
+          "сколько градусов",
+          "сколько градусов на улице",
+          "какая температура на улице",
+          { "phrase": "погода завтра", "args": { "day": "tomorrow" } },
+          { "phrase": "погода на завтра", "args": { "day": "tomorrow" } },
+          { "phrase": "какая погода завтра", "args": { "day": "tomorrow" } },
+          { "phrase": "какая погода будет завтра", "args": { "day": "tomorrow" } },
+          { "phrase": "что с погодой завтра", "args": { "day": "tomorrow" } },
+          "погода в {query}",
+          "погода во {query}",
+          "какая погода в {query}",
+          "какая погода во {query}",
+          "какая сейчас погода в {query}",
+          "какая сейчас погода во {query}",
+          "какая погода сейчас в {query}",
+          "погода сейчас в {query}",
+          "погода сегодня в {query}",
+          "какая погода сегодня в {query}",
+          "что с погодой в {query}",
+          "сколько градусов в {query}",
+          { "phrase": "погода завтра в {query}", "args": { "day": "tomorrow" } },
+          { "phrase": "погода на завтра в {query}", "args": { "day": "tomorrow" } },
+          { "phrase": "какая погода завтра в {query}", "args": { "day": "tomorrow" } },
+          { "phrase": "какая погода будет завтра в {query}", "args": { "day": "tomorrow" } },
+          { "phrase": "какая завтра погода в {query}", "args": { "day": "tomorrow" } }
+        ],
+        "en": [
+          "weather",
+          "what's the weather",
+          "what is the weather",
+          "what's the weather like",
+          "how's the weather",
+          "weather today",
+          "weather now",
+          { "phrase": "weather tomorrow", "args": { "day": "tomorrow" } },
+          { "phrase": "what's the weather tomorrow", "args": { "day": "tomorrow" } },
+          { "phrase": "what's the weather like tomorrow", "args": { "day": "tomorrow" } },
+          "weather in {query}",
+          "what's the weather in {query}",
+          "what is the weather in {query}",
+          "what's the weather like in {query}",
+          "how's the weather in {query}",
+          { "phrase": "weather tomorrow in {query}", "args": { "day": "tomorrow" } },
+          { "phrase": "what's the weather tomorrow in {query}", "args": { "day": "tomorrow" } }
+        ]
+      }
+    }
+  },
+  "settings": [
+    {
+      "key": "place",
+      "type": "string",
+      "label": { "ru": "Город по умолчанию", "en": "Default city" },
+      "hint": {
+        "ru": "Для «погода» и «погода завтра» без города.",
+        "en": "For \"weather\" and \"weather tomorrow\" without a city."
+      },
+      "default": ""
+    }
+  ]
+}

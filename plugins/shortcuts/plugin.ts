@@ -10,6 +10,8 @@
 //   `args.query`; it is matched against the names and the alias phrases the
 //   way hey-cmd did: exact first, then close spellings (Levenshtein, at most
 //   20% of the phrase). Unknown or ambiguous is an error, never a guess.
+// - A shortcut's text output is the answer; none, or data (JSON), is «done»,
+//   unless the data says `"ok": false`: then it is an error.
 // - Anything the user can fix or should know about (no folder, an unknown
 //   or ambiguous name, a shortcut gone or failed) is `slova.error` with a
 //   Russian sentence. Only a failed listing in `setup` throws, so the
@@ -191,6 +193,25 @@ function shortcutsCount(n: number): string {
   return `${n} быстрых команд`;
 }
 
+/**
+ * Output that is data, not a sentence: Shortcuts hands a dictionary or a
+ * list over as JSON. Shown as is it reads like code, so only its state is
+ * the answer. `undefined` when the output is text.
+ */
+function parseData(text: string): { ok: boolean } | undefined {
+  if (!/^[[{]/.test(text)) return undefined;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null) return undefined;
+  // `"ok": false` (or `"success": false`) at the top says it failed.
+  const flags = value as { ok?: unknown; success?: unknown };
+  return { ok: flags.ok !== false && flags.success !== false };
+}
+
 async function readFolder(): Promise<string> {
   return String((await slova.settings.get("folder")) ?? "").trim();
 }
@@ -282,6 +303,11 @@ slova.plugin({
         return slova.error(`Быстрая команда «${name}» не сработала.`);
       }
       const text = String(output ?? "").trim();
+      const data = parseData(text);
+      if (data) {
+        await slova.log(`«${name}» answered with data, not text: ${text.slice(0, 500)}`);
+        return data.ok ? slova.done() : slova.error(`Быстрая команда «${name}» не сработала.`);
+      }
       return text ? slova.text(text) : slova.done();
     },
 

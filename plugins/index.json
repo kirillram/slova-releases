@@ -40,7 +40,7 @@
         "ru": "Запускает быструю команду из одной папки, когда вы говорите её название. Пока в настройках не указана папка, плагин ничего не запускает.",
         "en": "Runs a shortcut from one Shortcuts folder when you say its name. It runs nothing until you name the folder in its settings."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "minSlova": "1.0.11",
       "icon": "rocket",
       "permissions": {
@@ -49,11 +49,11 @@
       "files": [
         {
           "path": "plugin.json",
-          "sha256": "93dfadd39a02363e39c759b93228fd263ec4fe71ff8d1790177d721b6d505fb1"
+          "sha256": "14d99f640dae004d3185d923b9fc06364f0165304e7dd9c446ac750b97bc702c"
         },
         {
           "path": "plugin.ts",
-          "sha256": "b70e3f638a297957f4ac412bc5cba9ad15907817e54d5436e840e370c61161d6"
+          "sha256": "7adf486d162ab858456e77968ec77c864be3d7533d1da6e21e8b9b6dba000322"
         }
       ]
     },

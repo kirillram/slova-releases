@@ -2,35 +2,6 @@
   "version": 1,
   "plugins": [
     {
-      "id": "home-scenes",
-      "name": {
-        "ru": "Сцены дома",
-        "en": "Home scenes"
-      },
-      "description": {
-        "ru": "Включает сцены умного дома голосом: сказанная фраза отправляет POST-запрос на адрес сцены. Сцены и их фразы задаются в настройках.",
-        "en": "Runs smart-home scenes by voice: a spoken phrase sends a POST request to the scene's address. Scenes and phrases are set in the settings."
-      },
-      "version": "1.0.2",
-      "minSlova": "1.0.11",
-      "icon": "home",
-      "permissions": {
-        "fetch": [
-          "*"
-        ]
-      },
-      "files": [
-        {
-          "path": "plugin.json",
-          "sha256": "722c1da834662cdeb19079eec461013f8964906f3ea53088103ac657ed62adbd"
-        },
-        {
-          "path": "plugin.ts",
-          "sha256": "f2a9d3f28f508b9873f28ae59670489d3384e373931548677270c52c9ecd7adb"
-        }
-      ]
-    },
-    {
       "id": "shortcuts",
       "name": {
         "ru": "Быстрые команды",

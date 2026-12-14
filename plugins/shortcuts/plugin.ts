@@ -1,38 +1,51 @@
 /// <reference path="../slova.d.ts" />
-// Shortcuts: runs the user's Apple Shortcuts from one folder, named in the
-// settings. Only shortcuts in that folder run: the host refuses any other.
+// Shortcuts: runs the user's Apple Shortcuts from the folders chosen in the
+// settings. Only shortcuts in those folders run: the host refuses any other.
 //
-// - `setup` lists the folder and turns every shortcut's name, and every
-//   phrase of the "aliases" setting, into a runtime phrase that passes the
-//   folder's spelling of the name as `args.name`. It runs when the plugin
-//   loads and after the user saves the settings.
+// - `setup` lists the user's Shortcuts folders for the «Папки» setting (a
+//   multiselect), then lists every chosen folder and turns every
+//   shortcut's name, and every phrase of the "aliases" setting, into a
+//   runtime phrase that passes the folder and its spelling of the name as
+//   `args.folder` and `args.name`; a name's phrase carries the name as its
+//   `title`, so «Команды» lists each shortcut (aliases stay unlisted). It
+//   runs when the plugin loads, after the user saves the settings and
+//   whenever «Команды» or the plugin's page opens, so new shortcuts get
+//   their phrases without a command.
 // - «запусти быструю команду {query}» and the like pass the spoken name as
 //   `args.query`; it is matched against the names and the alias phrases the
 //   way hey-cmd did: exact first, then close spellings (Levenshtein, at most
 //   20% of the phrase). Unknown or ambiguous is an error, never a guess.
-// - A shortcut's text output is the answer; none, or data (JSON), is «done»,
-//   unless the data says `"ok": false`: then it is an error.
+//   The same name in two chosen folders is ambiguous too.
+// - Text and errors always reach the user. An empty or structured success
+//   gets a confirmation card unless the user has switched it off.
 // - Anything the user can fix or should know about (no folder, an unknown
 //   or ambiguous name, a shortcut gone or failed) is `slova.error` with a
-//   Russian sentence. Only a failed listing in `setup` throws, so the
-//   phrases of the last good listing stay.
-// - Any action that lists the folder updates the runtime phrases when the
-//   folder changed, and «обнови быстрые команды» does it on request.
+//   Russian sentence. A chosen folder that can't be listed is skipped (and
+//   logged); `setup` throws only when none can be, so the phrases of the
+//   last good listing stay.
+// - Any action that lists the folders updates the runtime phrases when
+//   they changed.
 
 type Alias = { phrases: string[]; shortcut: string };
+/** A shortcut in one of the chosen folders. */
+type Shortcut = { folder: string; name: string };
+/** A phrase and the shortcut it names, by `keyOf`. */
 type Candidate = { phrase: string; name: string };
 type Found = { kind: "one"; name: string } | { kind: "none" } | { kind: "many"; names: string[] };
 
 const PLUGIN = "«Быстрые команды»";
 const MAX_PHRASES = 500;
 const MAX_PHRASE_LENGTH = 200;
+const MAX_TITLE_LENGTH = 200;
 const RUN_TIMEOUT_MS = 14_000;
+/** The folder name of shortcuts in no folder, as the tool spells it. */
+const NO_FOLDER_NAME = "none";
 
 /** The runtime phrases last set, as JSON, so an unchanged list isn't set again. */
 let lastPhrases: string | null = null;
 
-/** Lower case, «ё» as «е», punctuation and symbols (emoji too) as spaces. */
-function normalize(text: string): string {
+/** Legacy shortcut keys: apostrophes/marks split words, unlike slova.util.normalize. */
+function normalizeShortcutWords(text: string): string {
   return text
     .toLowerCase()
     .replace(/ё/g, "е")
@@ -72,7 +85,7 @@ function unique(values: string[]): string[] {
  * Phrases of two different shortcuts at the same distance are ambiguous.
  */
 function findShortcut(spoken: string, candidates: Candidate[]): Found {
-  const needle = normalize(spoken);
+  const needle = normalizeShortcutWords(spoken);
   if (!needle) return { kind: "none" };
   const exact = unique(candidates.filter((c) => c.phrase === needle).map((c) => c.name));
   if (exact.length === 1) return { kind: "one", name: exact[0] };
@@ -96,17 +109,28 @@ function findShortcut(spoken: string, candidates: Candidate[]): Found {
   return { kind: "none" };
 }
 
-/** Each name as its own phrase. */
-function nameCandidates(names: string[]): Candidate[] {
-  return names.map((name) => ({ phrase: normalize(name), name })).filter((c) => c.phrase);
+/** One shortcut as one string, so the matching above can name it. */
+function keyOf(shortcut: Shortcut): string {
+  return `${shortcut.folder}\n${shortcut.name}`;
+}
+
+function shortcutOf(key: string): Shortcut {
+  const at = key.indexOf("\n");
+  return { folder: key.slice(0, at), name: key.slice(at + 1) };
+}
+
+/** Each shortcut's name as its own phrase. */
+function nameCandidates(shortcuts: Shortcut[]): Candidate[] {
+  return shortcuts.map((s) => ({ phrase: normalizeShortcutWords(s.name), name: keyOf(s) })).filter((c) => c.phrase);
 }
 
 /** The rows of the "aliases" setting that have phrases and a shortcut. */
 function readAliases(rows: SlovaSettingValue): Alias[] {
   const aliases: Alias[] = [];
   for (const row of Array.isArray(rows) ? rows : []) {
+    if (typeof row !== "object" || row === null) continue;
     const shortcut = String(row.shortcut ?? "").trim();
-    const phrases = unique(String(row.phrases ?? "").split(/[,;\n]/).map(normalize).filter(Boolean));
+    const phrases = unique(String(row.phrases ?? "").split(/[,;\n]/).map(normalizeShortcutWords).filter(Boolean));
     if (shortcut && phrases.length > 0) aliases.push({ phrases, shortcut });
   }
   return aliases;
@@ -117,8 +141,8 @@ function readAliases(rows: SlovaSettingValue): Alias[] {
  * runtime phrases, a name keeps its phrase and the first alias keeps one
  * that two aliases share.
  */
-function allCandidates(names: string[], aliases: Alias[]): Candidate[] {
-  const byName = nameCandidates(names);
+function allCandidates(shortcuts: Shortcut[], aliases: Alias[]): Candidate[] {
+  const byName = nameCandidates(shortcuts);
   const list = [...byName];
   const taken = new Set(byName.map((c) => c.phrase));
   for (const alias of aliases) {
@@ -138,59 +162,76 @@ function languageOf(phrase: string): string {
 }
 
 /**
- * The runtime phrases for a folder's names and the aliases, plus why any
- * were left out. A name runs itself; an alias runs its shortcut by the
- * folder's spelling, or, when the folder has no such shortcut, passes it as
- * `query` so the action says so. Earlier phrases win over later ones, and a
- * phrase shared by two shortcuts' names is dropped.
+ * The runtime phrases for the chosen folders' shortcuts and the aliases,
+ * plus why any were left out. A name runs itself; an alias runs its
+ * shortcut by the folder's spelling, or, when no chosen folder has one
+ * such shortcut, passes it as `query` so the action says so. Earlier
+ * phrases win over later ones, and a phrase shared by two shortcuts' names
+ * (in one folder or two) is dropped.
  */
-function buildPhrases(names: string[], aliases: Alias[]): { phrases: SlovaRuntimePhrase[]; skipped: string[] } {
+function buildPhrases(
+  shortcuts: Shortcut[],
+  aliases: Alias[],
+): { phrases: SlovaRuntimePhrase[]; skipped: string[] } {
   const skipped: string[] = [];
   const owners = new Map<string, string[]>();
-  for (const c of nameCandidates(names)) owners.set(c.phrase, unique([...(owners.get(c.phrase) ?? []), c.name]));
+  for (const c of nameCandidates(shortcuts)) owners.set(c.phrase, unique([...(owners.get(c.phrase) ?? []), c.name]));
 
   const phrases: SlovaRuntimePhrase[] = [];
   const taken = new Set<string>();
-  const add = (phrase: string, args: { [key: string]: string }, why: string) => {
+  const add = (phrase: string, args: { [key: string]: string }, why: string, title?: string) => {
+    // Built-in exact phrases win ties, but a runtime exact phrase would
+    // beat a built-in with a slot, even for a full name or a saved alias.
+    if (/^(?:включи (?:впн|vpn|звук на)|turn on vpn) /.test(phrase)) {
+      return void skipped.push(`skipped «${phrase}» (${why}): built-in command`);
+    }
     if (taken.has(phrase)) return void skipped.push(`skipped «${phrase}» (${why}): the phrase is taken`);
     if (phrase.length > MAX_PHRASE_LENGTH) {
       return void skipped.push(`skipped «${phrase.slice(0, 40)}…» (${why}): too long`);
     }
     taken.add(phrase);
-    phrases.push({ phrase, action: "run_shortcut", args, lang: languageOf(phrase) });
+    const item: SlovaRuntimePhrase = { phrase, action: "run_shortcut", args, lang: languageOf(phrase) };
+    // A name is listed in «Команды» as a command of its own; an alias only matches.
+    if (title) item.title = title;
+    phrases.push(item);
   };
 
   for (const [phrase, owned] of owners) {
     if (owned.length > 1) {
       taken.add(phrase);
-      skipped.push(`«${phrase}»: names ${owned.length} shortcuts (${owned.join(", ")})`);
+      const where = owned.map((k) => `${shortcutOf(k).name} in ${shortcutOf(k).folder}`).join(", ");
+      skipped.push(`«${phrase}»: names ${owned.length} shortcuts (${where})`);
       continue;
     }
-    add(phrase, { name: owned[0] }, "a name");
+    const shortcut = shortcutOf(owned[0]);
+    add(phrase, { ...shortcut }, "a name", shortcut.name.trim().slice(0, MAX_TITLE_LENGTH));
   }
-  const byName = nameCandidates(names);
+  const byName = nameCandidates(shortcuts);
   for (const alias of aliases) {
     const target = findShortcut(alias.shortcut, byName);
-    const args: { [key: string]: string } = target.kind === "one" ? { name: target.name } : { query: alias.shortcut };
+    const args: { [key: string]: string } =
+      target.kind === "one" ? { ...shortcutOf(target.name) } : { query: alias.shortcut };
     if (target.kind !== "one") {
-      skipped.push(`alias of «${alias.shortcut}»: no single shortcut of that name in the folder; its phrases will say so`);
+      skipped.push(`alias of «${alias.shortcut}»: no single shortcut of that name in the folders; its phrases will say so`);
     }
     for (const phrase of alias.phrases) add(phrase, args, `alias of «${alias.shortcut}»`);
+  }
+  // Only known names, never a catch-all «включи {query}». Add these last so
+  // they neither displace names/aliases at the limit nor add command rows.
+  for (const [phrase, owned] of owners) {
+    if (phrases.length >= MAX_PHRASES) break;
+    if (owned.length !== 1) continue;
+    const shortcut = shortcutOf(owned[0]);
+    for (const prefix of ["включи", "turn on", "turned on"]) {
+      const spoken = `${prefix} ${phrase}`;
+      if (!taken.has(spoken)) add(spoken, { ...shortcut }, "a prefixed name");
+    }
   }
   if (phrases.length > MAX_PHRASES) {
     skipped.push(`${phrases.length - MAX_PHRASES} phrases past the limit of ${MAX_PHRASES}`);
     phrases.length = MAX_PHRASES;
   }
   return { phrases, skipped };
-}
-
-/** 1 быстрая команда, 2 быстрые команды, 5 быстрых команд. */
-function shortcutsCount(n: number): string {
-  const last = n % 10;
-  const teen = n % 100 >= 11 && n % 100 <= 14;
-  if (last === 1 && !teen) return `${n} быстрая команда`;
-  if (last >= 2 && last <= 4 && !teen) return `${n} быстрые команды`;
-  return `${n} быстрых команд`;
 }
 
 /**
@@ -212,116 +253,171 @@ function parseData(text: string): { ok: boolean } | undefined {
   return { ok: flags.ok !== false && flags.success !== false };
 }
 
-async function readFolder(): Promise<string> {
-  return String((await slova.settings.get("folder")) ?? "").trim();
+function successCard(name: string): SlovaResult {
+  return slova.widget({
+    text: `Команда «${name}» запущена`,
+    html: `<div class="shortcut" data-close-only><div class="app"><span data-plugin-icon="32"></span>Быстрые команды</div>` +
+      `<b>${slova.util.escapeHtml(name)}</b><div class="success"><span>✓</span>Команда запущена</div></div>`,
+    css: `
+      .shortcut {
+        height: var(--slova-card-height); display: flex; flex-direction: column;
+        padding: 15px 16px 14px; color: white; background: linear-gradient(145deg, #34315f, #19182e);
+      }
+      .app { display: flex; align-items: center; gap: 8px; color: #e0dfff; }
+      .shortcut b {
+        margin-top: auto; font: 600 26px/1.2 var(--slova-font); letter-spacing: -0.025em;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+      }
+      .success { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: #96efcb; }
+      .success span { width: 17px; text-align: center; font: 500 17px/1 var(--slova-font); }
+    `,
+  });
 }
 
-const NO_FOLDER =
-  `Папка не выбрана. Укажите папку из приложения «Быстрые команды» в настройках плагина ${PLUGIN}.`;
-
-function noShortcutsText(folder: string): string {
-  return `В папке «${folder}» нет быстрых команд. Добавьте их в приложении «Быстрые команды».`;
+/** The chosen folders, as saved (the «Папки» multiselect). */
+async function readFolders(): Promise<string[]> {
+  const value = await slova.settings.get("folders");
+  return Array.isArray(value)
+    ? unique(value.filter((v): v is string => typeof v === "string" && v.trim() !== ""))
+    : [];
 }
 
-function folderMissingText(folder: string): string {
-  return `Не получилось открыть папку «${folder}» в «Быстрых командах». Проверьте её название в настройках плагина ${PLUGIN}.`;
+const NO_FOLDERS = `Папки не выбраны. Выберите их в настройках плагина ${PLUGIN}.`;
+const NO_SHORTCUTS = "В выбранных папках нет быстрых команд. Добавьте их в приложении «Быстрые команды».";
+const FOLDERS_MISSING = `Не получилось открыть выбранные папки в «Быстрых командах». Проверьте их в настройках плагина ${PLUGIN}.`;
+
+/** «Голос» or «Голос», «Дом»: the folders, for a message. */
+function folderNames(folders: string[]): string {
+  return folders.map((f) => (f === NO_FOLDER_NAME ? "без папки" : `«${f}»`)).join(", ");
 }
 
-/** The folder's shortcut names, or null when it can't be listed. */
-async function listFolder(folder: string): Promise<string[] | null> {
-  try {
-    return await slova.shortcuts.list(folder);
-  } catch (error) {
-    await slova.log(`listing the folder failed: ${String(error)}`);
-    return null;
+/**
+ * Every shortcut of the chosen folders, or null when none of them can be
+ * listed. A folder that can't be (renamed or deleted) is logged and
+ * skipped, so the others keep working.
+ */
+async function listFolders(folders: string[]): Promise<Shortcut[] | null> {
+  const shortcuts: Shortcut[] = [];
+  let listed = 0;
+  for (const folder of folders) {
+    try {
+      const names = await slova.shortcuts.list(folder);
+      listed++;
+      for (const name of names) shortcuts.push({ folder, name });
+    } catch (error) {
+      await slova.log(`listing the folder «${folder}» failed: ${String(error)}`);
+    }
   }
+  return listed > 0 ? shortcuts : null;
 }
 
 /** Sets the runtime phrases for this listing, unless they are already set. */
-async function updatePhrases(names: string[], aliases: Alias[]): Promise<number> {
-  const { phrases, skipped } = buildPhrases(names, aliases);
+async function updatePhrases(shortcuts: Shortcut[], aliases: Alias[]): Promise<number> {
+  const { phrases, skipped } = buildPhrases(shortcuts, aliases);
   const json = JSON.stringify(phrases);
   if (json !== lastPhrases) {
     await slova.phrases.set(phrases);
     lastPhrases = json;
-    await slova.log(`${names.length} shortcuts, ${phrases.length} phrases`);
+    await slova.log(`${shortcuts.length} shortcuts, ${phrases.length} phrases`);
     for (const line of skipped) await slova.log(line);
   }
   return phrases.length;
 }
 
+/** Offers the user's folders (and «Без папки») to choose from. */
+async function offerFolders(): Promise<void> {
+  try {
+    const folders = await slova.shortcuts.folders();
+    await slova.settings.setOptions("folders", [
+      ...unique(folders.filter((f) => f !== NO_FOLDER_NAME)),
+      { value: NO_FOLDER_NAME, label: "Без папки" },
+    ]);
+  } catch (error) {
+    // The choices of the last good listing stay.
+    await slova.log(`listing the folders failed: ${String(error)}`);
+  }
+}
+
 slova.plugin({
   setup: async () => {
-    const folder = await readFolder();
-    if (!folder) {
+    await offerFolders();
+    const folders = await readFolders();
+    if (folders.length === 0) {
       await slova.phrases.set([]);
       lastPhrases = "[]";
-      await slova.log("no folder in the settings: no phrases");
+      await slova.log("no folders chosen: no phrases");
       return;
     }
-    // A failed listing throws, so the phrases of the last good one stay.
-    const names = await slova.shortcuts.list(folder);
-    await updatePhrases(names, readAliases(await slova.settings.get("aliases")));
+    const shortcuts = await listFolders(folders);
+    // None could be listed: throw, so the phrases of the last good listing stay.
+    if (shortcuts === null) throw new Error(`no chosen folder could be listed: ${folders.join(", ")}`);
+    await updatePhrases(shortcuts, readAliases(await slova.settings.get("aliases")));
   },
 
   actions: {
-    run_shortcut: async (args: { name?: string; query?: string }) => {
-      const folder = await readFolder();
-      if (!folder) return slova.error(NO_FOLDER);
+    run_shortcut: async (args: { folder?: string; name?: string; query?: string }) => {
+      const folders = await readFolders();
+      if (folders.length === 0) return slova.error(NO_FOLDERS);
       const aliases = readAliases(await slova.settings.get("aliases"));
 
-      let name = String(args.name ?? "").trim();
-      if (!name) {
-        const query = String(args.query ?? "").trim();
+      let target: Shortcut | null = null;
+      const folder = String(args.folder ?? "").trim();
+      const name = String(args.name ?? "").trim();
+      if (folder && name && folders.includes(folder)) target = { folder, name };
+
+      if (!target) {
+        // A spoken name, or a name without a chosen folder (an older phrase).
+        const query = String(args.query ?? "").trim() || name;
         if (!query) return slova.text("Какую быструю команду запустить? Скажите её название.");
-        const names = await listFolder(folder);
-        if (names === null) return slova.error(folderMissingText(folder));
-        if (names.length === 0) return slova.error(noShortcutsText(folder));
-        await updatePhrases(names, aliases);
-        const found = findShortcut(query, allCandidates(names, aliases));
-        if (found.kind === "none") return slova.error(`Нет быстрой команды «${query}» в папке «${folder}».`);
+        const shortcuts = await listFolders(folders);
+        if (shortcuts === null) return slova.error(FOLDERS_MISSING);
+        if (shortcuts.length === 0) return slova.error(NO_SHORTCUTS);
+        await updatePhrases(shortcuts, aliases);
+        const found = findShortcut(query, allCandidates(shortcuts, aliases));
+        if (found.kind === "none") {
+          const where = folders.length === 1 ? `в папке ${folderNames(folders)}` : "в выбранных папках";
+          return slova.error(`Нет быстрой команды «${query}» ${where}.`);
+        }
         if (found.kind === "many") {
-          const list = found.names.slice(0, 3).map((n) => `«${n}»`).join(", ");
+          const list = found.names
+            .slice(0, 3)
+            .map((k) => {
+              const s = shortcutOf(k);
+              return folders.length === 1 ? `«${s.name}»` : `«${s.name}» (${folderNames([s.folder])})`;
+            })
+            .join(", ");
           return slova.error(`«${query}» похоже на несколько быстрых команд: ${list}. Скажите название точнее.`);
         }
-        name = found.name;
+        target = shortcutOf(found.name);
       }
 
-      await slova.status(`Запускаю «${name}»…`.slice(0, 120));
       let output: string;
       try {
-        output = await slova.shortcuts.run(folder, name, null, { timeoutMs: RUN_TIMEOUT_MS });
+        output = await slova.shortcuts.run(target.folder, target.name, null, { timeoutMs: RUN_TIMEOUT_MS });
       } catch (error) {
-        await slova.log(`«${name}» failed: ${String(error)}`);
+        await slova.log(`«${target.name}» in «${target.folder}» failed: ${String(error)}`);
         // A phrase can outlive its shortcut (renamed or moved): say so, and
         // drop the phrase.
-        const names = await listFolder(folder);
-        if (names !== null && !names.some((n) => normalize(n) === normalize(name))) {
-          await updatePhrases(names, aliases);
-          return slova.error(`Быстрой команды «${name}» больше нет в папке «${folder}».`);
+        const shortcuts = await listFolders(folders);
+        const still = (shortcuts ?? []).some(
+          (s) => s.folder === target!.folder && normalizeShortcutWords(s.name) === normalizeShortcutWords(target!.name),
+        );
+        if (shortcuts !== null && !still) {
+          await updatePhrases(shortcuts, aliases);
+          return slova.error(`Быстрой команды «${target.name}» больше нет в папке ${folderNames([target.folder])}.`);
         }
-        return slova.error(`Быстрая команда «${name}» не сработала.`);
+        return slova.error(`Быстрая команда «${target.name}» не сработала.`);
       }
       const text = String(output ?? "").trim();
       const data = parseData(text);
       if (data) {
-        await slova.log(`«${name}» answered with data, not text: ${text.slice(0, 500)}`);
-        return data.ok ? slova.done() : slova.error(`Быстрая команда «${name}» не сработала.`);
+        await slova.log(`«${target.name}» answered with data, not text: ${text.slice(0, 500)}`);
+        if (!data.ok) return slova.error(`Быстрая команда «${target.name}» не сработала.`);
+      } else if (text) {
+        return slova.text(text);
       }
-      return text ? slova.text(text) : slova.done();
-    },
-
-    refresh_shortcuts: async () => {
-      const folder = await readFolder();
-      if (!folder) return slova.error(NO_FOLDER);
-      await slova.status("Читаю папку…");
-      const names = await listFolder(folder);
-      if (names === null) return slova.error(folderMissingText(folder));
-      lastPhrases = null;
-      await updatePhrases(names, readAliases(await slova.settings.get("aliases")));
-      // The folder was read: an empty one is the answer, not a failure.
-      if (names.length === 0) return slova.text(noShortcutsText(folder));
-      return slova.text(`Готово: в папке «${folder}» ${shortcutsCount(names.length)}.`);
+      if ((await slova.settings.get("show_shortcut_success")) === false) return slova.done();
+      return successCard(target.name);
     },
   },
 });

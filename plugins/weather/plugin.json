@@ -2,21 +2,28 @@
   "$schema": "../plugin.schema.json",
   "id": "weather",
   "name": { "ru": "Погода", "en": "Weather" },
-  "version": "1.0.2",
-  "minSlova": "1.0.11",
+  "version": "1.0.0",
+  "minSlova": "2.0.0",
   "description": {
-    "ru": "Погода сейчас и на завтра по данным Open-Meteo, без ключа.",
+    "ru": "Показывает погоду сейчас, на сегодня и завтра.",
     "en": "The weather now and tomorrow from Open-Meteo, no key needed."
   },
-  "icon": "cloud",
+  "icon": "brand-weather",
+  "author": { "name": "kirillram", "url": "https://github.com/kirillram" },
+  "changes": { "ru": "Карточка в стиле «Погоды», погода там, где этот Мак, и города в любом падеже", "en": "An Apple Weather style card, the weather where this Mac is, and city names understood in any case" },
   "permissions": {
-    "fetch": ["api.open-meteo.com", "geocoding-api.open-meteo.com"]
+    "fetch": ["api.open-meteo.com", "geocoding-api.open-meteo.com"],
+    "location": true
+  },
+  "card": {
+    "background": "#2b78d4",
+    "buttons": { "color": "#ffffff", "fill": true }
   },
   "actions": {
     "weather": {
       "title": { "ru": "Погода", "en": "Weather" },
       "description": {
-        "ru": "Температура и небо сейчас, днём или завтра: в городе по умолчанию или в названном.",
+        "ru": "Показывает погоду в названном городе или городе из настроек.",
         "en": "Temperature and sky now, today or tomorrow, in the default or a named city."
       },
       "icon": "cloud-rain",
@@ -28,6 +35,7 @@
         }
       },
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "погода",
@@ -88,6 +96,16 @@
     }
   },
   "settings": [
+    {
+      "key": "here",
+      "type": "boolean",
+      "label": { "ru": "Текущее местоположение", "en": "Current location" },
+      "hint": {
+        "ru": "Для «погода» без города: погода там, где этот Мак. Если узнать не получится, город по умолчанию.",
+        "en": "For \"weather\" without a city: the weather where this Mac is. If that fails, the default city."
+      },
+      "default": false
+    },
     {
       "key": "place",
       "type": "string",

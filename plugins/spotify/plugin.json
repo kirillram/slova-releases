@@ -2,42 +2,55 @@
   "$schema": "../plugin.schema.json",
   "id": "spotify",
   "name": { "ru": "Spotify", "en": "Spotify" },
-  "version": "1.0.2",
-  "minSlova": "1.0.11",
+  "version": "1.0.0",
+  "minSlova": "2.0.0",
   "description": {
-    "ru": "Музыка в Spotify: включить, пауза, треки, песня или плейлист по названию, музыка на колонке по её имени. Нужен свой Client ID и вход в Spotify. AppleScript нужен для запасного пути: когда Spotify по сети не может (нет активного устройства или вход не выполнен), плагин управляет приложением Spotify на этом Mac.",
-    "en": "Spotify: play, pause, skip, a song or playlist by name, music on a speaker by its nickname. Needs your own Client ID and a Spotify sign-in. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
+    "ru": "Управляет музыкой в Spotify.",
+    "en": "Spotify: play, pause, skip, a song or playlist by name or from your saved ones, music on a speaker by its nickname. A player card with the cover and buttons shows what plays. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
   },
   "icon": "brand-spotify",
+  "author": { "name": "kirillram", "url": "https://github.com/kirillram" },
+  "changes": { "ru": "Карточка плеера с кнопками, лайки, перемешивание, повтор, громкость, сохранённая музыка по имени и шаги настройки на странице плагина", "en": "A player card with buttons, likes, shuffle, repeat, volume, saved music by name, and setup steps on the plugin's page" },
+  "help": [
+    { "ru": "Откройте [панель разработчика Spotify](https://developer.spotify.com/dashboard) и нажмите Create app", "en": "Open the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and click Create app" },
+    { "ru": "Впишите любые название и описание, в Redirect URIs добавьте http://127.0.0.1/callback, отметьте Web API и сохраните", "en": "Enter any name and description, add http://127.0.0.1/callback to Redirect URIs, tick Web API and save" },
+    { "ru": "Скопируйте Client ID этого приложения в «Настройки» ниже", "en": "Copy the app's Client ID into the settings below" },
+    { "ru": "Нажмите «Войти» и разрешите доступ в браузере", "en": "Click Sign in and allow access in the browser" },
+    { "ru": "Чтобы включать музыку на колонке, нажмите «Найти устройства» и дайте устройствам имена", "en": "To play on a speaker, click Find devices and give the devices nicknames" }
+  ],
   "permissions": {
-    "fetch": ["api.spotify.com"],
+    "fetch": ["api.spotify.com", "i.scdn.co"],
     "oauth": true,
     "oauthHosts": ["api.spotify.com"],
     "applescript": true
   },
+  "card": {
+    "background": "#1f1f1f",
+    "buttons": { "color": "#ffffff", "fill": true }
+  },
   "oauth": {
     "authorizeUrl": "https://accounts.spotify.com/authorize",
     "tokenUrl": "https://accounts.spotify.com/api/token",
-    "scopes": ["user-read-playback-state", "user-modify-playback-state"]
+    "scopes": ["user-read-playback-state", "user-modify-playback-state", "user-library-read", "user-library-modify"]
   },
   "actions": {
     "play_music": {
       "title": { "ru": "Включить музыку", "en": "Play music" },
       "description": {
-        "ru": "Продолжает музыку или включает песню, исполнителя, альбом или плейлист по названию.",
-        "en": "Resumes music, or plays a song, artist, album or playlist by name."
+        "ru": "Продолжает воспроизведение или включает песню, исполнителя, альбом или плейлист по названию.",
+        "en": "Resumes music, or plays a song, artist, album or playlist: a saved one by its name, or one found in Spotify."
       },
       "icon": "player-play",
       "params": {
         "type": "object",
         "properties": {
-          "query": { "type": "string", "description": "What to play, as spoken: a song, artist, album or playlist name" },
+          "query": { "type": "string", "description": "What to play, as spoken: a song, artist, album or playlist name, or the name of a saved one" },
           "kind": { "type": "string", "enum": ["track", "artist", "album", "playlist"] },
-          "mood": { "type": "string", "enum": ["calm"] },
-          "uri": { "type": "string", "description": "A Spotify link or URI from the plugin's aliases" }
+          "mood": { "type": "string", "enum": ["calm"] }
         }
       },
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "включи музыку",
@@ -85,9 +98,10 @@
     },
     "pause_music": {
       "title": { "ru": "Пауза", "en": "Pause music" },
-      "description": { "ru": "Ставит музыку в Spotify на паузу.", "en": "Pauses Spotify." },
+      "description": { "ru": "Ставит музыку на паузу.", "en": "Pauses Spotify." },
       "icon": "player-pause",
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "останови музыку",
@@ -104,9 +118,10 @@
     },
     "next_track": {
       "title": { "ru": "Следующий трек", "en": "Next track" },
-      "description": { "ru": "Переключает Spotify на следующий трек.", "en": "Skips to the next track in Spotify." },
+      "description": { "ru": "Включает следующий трек.", "en": "Skips to the next track in Spotify." },
       "icon": "player-skip-forward",
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "следующий трек",
@@ -125,9 +140,10 @@
     },
     "previous_track": {
       "title": { "ru": "Предыдущий трек", "en": "Previous track" },
-      "description": { "ru": "Возвращает Spotify к предыдущему треку.", "en": "Goes back to the previous track in Spotify." },
+      "description": { "ru": "Возвращается к предыдущему треку.", "en": "Goes back to the previous track in Spotify." },
       "icon": "player-skip-back",
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "предыдущий трек",
@@ -142,18 +158,42 @@
         "en": ["previous track", "previous song", "last track", "go back a track", "play the previous song"]
       }
     },
+    "show_player": {
+      "title": { "ru": "Показать плеер", "en": "Show player" },
+      "description": { "ru": "Показывает текущую песню и кнопки управления.", "en": "Shows the player card: what plays now, without changing anything." },
+      "icon": "music",
+      "llm": true,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": ["покажи плеер", "открой плеер", "показать плеер", "плеер", "что играет", "что сейчас играет", "какая песня играет"],
+        "en": ["show player", "show the player", "open the player", "what's playing", "what is playing"]
+      }
+    },
+    "hide_player": {
+      "title": { "ru": "Скрыть плеер", "en": "Hide player" },
+      "description": { "ru": "Скрывает плеер, не останавливая музыку.", "en": "Takes the player card off the screen. The music keeps playing." },
+      "icon": "music",
+      "llm": true,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": ["скрой плеер", "спрячь плеер", "закрой плеер", "убери плеер", "скрыть плеер"],
+        "en": ["hide player", "hide the player", "close the player"]
+      }
+    },
     "play_on_device": {
       "title": { "ru": "Музыка на устройстве", "en": "Play on a device" },
       "description": {
-        "ru": "Переносит музыку на колонку, телефон или другой компьютер по его имени из настроек.",
+        "ru": "Переключает воспроизведение на устройство по названию из настроек.",
         "en": "Moves playback to a speaker, phone or another computer by its nickname from the settings."
       },
+      "prompt": { "ru": "Скажите название устройства", "en": "Say the device's name" },
       "icon": "headphones",
       "params": {
         "type": "object",
         "properties": { "query": { "type": "string", "description": "The device as spoken: a nickname, its Spotify name or its kind" } }
       },
       "llm": true,
+      "buttons": { "copy": false, "paste": false },
       "phrases": {
         "ru": [
           "включи музыку на {query}",
@@ -174,16 +214,210 @@
           "transfer music to {query}"
         ]
       }
+    },
+    "find_devices": {
+      "title": { "ru": "Найти устройства", "en": "Find devices" },
+      "description": {
+        "ru": "Кнопка в настройках: показывает устройства, которые сейчас видит Spotify, чтобы дать им имена.",
+        "en": "The settings button: lists the devices Spotify sees now, so you can name them."
+      },
+      "icon": "search",
+      "llm": false,
+      "buttons": { "copy": false, "paste": false }
+    },
+    "set_shuffle": {
+      "title": { "ru": "Перемешивание", "en": "Shuffle" },
+      "description": {
+        "ru": "Включает и выключает случайный порядок треков.",
+        "en": "Shuffle on or off; when not said, toggles it. Also the player card's button."
+      },
+      "icon": "music",
+      "params": { "type": "object", "properties": { "on": { "type": "boolean", "description": "Leave out to toggle" } } },
+      "llm": false,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": [
+          "перемешивание",
+          { "phrase": "перемешай", "args": { "on": true } },
+          { "phrase": "перемешай песни", "args": { "on": true } },
+          { "phrase": "перемешай треки", "args": { "on": true } },
+          { "phrase": "перемешай музыку", "args": { "on": true } },
+          { "phrase": "включи перемешивание", "args": { "on": true } },
+          { "phrase": "выключи перемешивание", "args": { "on": false } },
+          { "phrase": "не перемешивай", "args": { "on": false } }
+        ],
+        "en": [
+          "toggle shuffle",
+          { "phrase": "shuffle", "args": { "on": true } },
+          { "phrase": "shuffle on", "args": { "on": true } },
+          { "phrase": "turn on shuffle", "args": { "on": true } },
+          { "phrase": "shuffle off", "args": { "on": false } },
+          { "phrase": "turn off shuffle", "args": { "on": false } },
+          { "phrase": "stop shuffling", "args": { "on": false } }
+        ]
+      }
+    },
+    "set_repeat": {
+      "title": { "ru": "Повтор", "en": "Repeat" },
+      "description": {
+        "ru": "Меняет режим повтора: выключен, плейлист или песня.",
+        "en": "No repeat, repeat the playlist or the song; when not said, steps through them like the player card's button."
+      },
+      "icon": "music",
+      "params": {
+        "type": "object",
+        "properties": { "mode": { "type": "string", "enum": ["off", "context", "track"], "description": "Leave out to step to the next mode" } }
+      },
+      "llm": false,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": [
+          "повтор",
+          { "phrase": "включи повтор", "args": { "mode": "context" } },
+          { "phrase": "повторяй плейлист", "args": { "mode": "context" } },
+          { "phrase": "повтор плейлиста", "args": { "mode": "context" } },
+          { "phrase": "повторяй песню", "args": { "mode": "track" } },
+          { "phrase": "повторяй трек", "args": { "mode": "track" } },
+          { "phrase": "повтор песни", "args": { "mode": "track" } },
+          { "phrase": "повтор трека", "args": { "mode": "track" } },
+          { "phrase": "выключи повтор", "args": { "mode": "off" } },
+          { "phrase": "без повтора", "args": { "mode": "off" } },
+          { "phrase": "не повторяй", "args": { "mode": "off" } }
+        ],
+        "en": [
+          "repeat",
+          { "phrase": "repeat on", "args": { "mode": "context" } },
+          { "phrase": "turn on repeat", "args": { "mode": "context" } },
+          { "phrase": "repeat the playlist", "args": { "mode": "context" } },
+          { "phrase": "repeat this song", "args": { "mode": "track" } },
+          { "phrase": "repeat the song", "args": { "mode": "track" } },
+          { "phrase": "repeat the track", "args": { "mode": "track" } },
+          { "phrase": "repeat off", "args": { "mode": "off" } },
+          { "phrase": "turn off repeat", "args": { "mode": "off" } },
+          { "phrase": "stop repeating", "args": { "mode": "off" } }
+        ]
+      }
+    },
+    "seek_track": {
+      "title": { "ru": "Перемотка", "en": "Seek" },
+      "description": {
+        "ru": "Меняет позицию воспроизведения. Голосовая команда возвращает песню в начало.",
+        "en": "Seeks in the song; by voice, to its start. Also the player card's progress bar."
+      },
+      "icon": "music",
+      "params": { "type": "object", "properties": { "seconds": { "type": "number" } } },
+      "llm": false,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": [
+          { "phrase": "песню сначала", "args": { "seconds": 0 } },
+          { "phrase": "трек сначала", "args": { "seconds": 0 } },
+          { "phrase": "перемотай в начало", "args": { "seconds": 0 } },
+          { "phrase": "перемотай песню в начало", "args": { "seconds": 0 } }
+        ],
+        "en": [
+          { "phrase": "restart the song", "args": { "seconds": 0 } },
+          { "phrase": "restart this song", "args": { "seconds": 0 } },
+          { "phrase": "restart the track", "args": { "seconds": 0 } },
+          { "phrase": "start the song over", "args": { "seconds": 0 } }
+        ]
+      }
+    },
+    "spotify_volume": {
+      "title": { "ru": "Громкость Spotify", "en": "Spotify volume" },
+      "description": {
+        "ru": "Меняет громкость Spotify от 0 до 100.",
+        "en": "Spotify's volume on the device that plays, 0 to 100. Also the player card's volume slider."
+      },
+      "prompt": { "ru": "Скажите громкость от 0 до 100", "en": "Say the volume, 0 to 100" },
+      "icon": "volume",
+      "params": {
+        "type": "object",
+        "properties": {
+          "percent": { "type": ["number", "string"], "description": "0 to 100, as spoken: digits or words" },
+          "slider": { "type": "boolean", "description": "Set by the card's slider: the card keeps it open" }
+        }
+      },
+      "llm": false,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": ["громкость спотифай {percent}", "громкость spotify {percent}", "спотифай громкость {percent}"],
+        "en": ["spotify volume {percent}", "set spotify volume to {percent}", "spotify volume to {percent}"]
+      }
+    },
+    "open_in_spotify": {
+      "title": { "ru": "Открыть в Spotify", "en": "Open in Spotify" },
+      "description": {
+        "ru": "Открывает текущий альбом или плейлист в Spotify.",
+        "en": "The player card's cover: opens the playlist or album the song plays from in the Spotify app."
+      },
+      "icon": "music",
+      "params": {
+        "type": "object",
+        "properties": { "uri": { "type": "string", "description": "A Spotify URI from the player card" } }
+      },
+      "llm": false,
+      "buttons": { "copy": false, "paste": false }
+    },
+    "like_track": {
+      "title": { "ru": "Лайк", "en": "Like" },
+      "description": {
+        "ru": "Добавляет текущую песню в любимые или убирает из них.",
+        "en": "Adds the song playing now to your liked songs, or removes it (“dislike”). Also the player card's button."
+      },
+      "icon": "heart",
+      "params": {
+        "type": "object",
+        "properties": {
+          "uri": { "type": "string", "description": "The song's Spotify URI from the player card; empty for the song playing now" },
+          "like": { "type": "boolean", "description": "false takes the like back" }
+        }
+      },
+      "llm": true,
+      "buttons": { "copy": false, "paste": false },
+      "phrases": {
+        "ru": [
+          "лайк",
+          "лайкни",
+          "лайкни песню",
+          "лайкни трек",
+          "поставь лайк",
+          "добавь в любимые",
+          { "phrase": "дизлайк", "args": { "like": false } },
+          { "phrase": "дизлайкни", "args": { "like": false } },
+          { "phrase": "убери лайк", "args": { "like": false } },
+          { "phrase": "сними лайк", "args": { "like": false } },
+          { "phrase": "убери из любимых", "args": { "like": false } }
+        ],
+        "en": [
+          "like",
+          "like this song",
+          "like this track",
+          { "phrase": "dislike", "args": { "like": false } },
+          { "phrase": "unlike", "args": { "like": false } },
+          { "phrase": "unlike this song", "args": { "like": false } }
+        ]
+      }
     }
   },
   "settings": [
+    {
+      "key": "show_player_after_voice",
+      "type": "boolean",
+      "label": { "ru": "Показывать плеер после голосовых команд", "en": "Show player after voice commands" },
+      "hint": {
+        "ru": "Если выключено, команды управляют музыкой без плеера. Его всё равно можно открыть командой «Покажи плеер».",
+        "en": "When off, commands control playback without opening the player. You can still say “Show player”."
+      },
+      "default": true
+    },
     {
       "key": "clientId",
       "type": "string",
       "label": { "ru": "Client ID вашего приложения Spotify", "en": "Client ID of your Spotify app" },
       "hint": {
-        "ru": "Создайте приложение на developer.spotify.com с адресом возврата http://127.0.0.1/callback и скопируйте его Client ID.",
-        "en": "Create an app at developer.spotify.com with the redirect URI http://127.0.0.1/callback and copy its Client ID."
+        "ru": "Адрес возврата приложения: http://127.0.0.1/callback",
+        "en": "The app's redirect URI: http://127.0.0.1/callback"
       },
       "default": ""
     },
@@ -191,6 +425,7 @@
       "key": "devices",
       "type": "list",
       "label": { "ru": "Имена устройств", "en": "Device nicknames" },
+      "fill": { "action": "find_devices", "field": "device", "label": { "ru": "Найти устройства", "en": "Find devices" }, "found": { "ru": "Устройства", "en": "Devices" } },
       "fields": [
         {
           "key": "names",
@@ -207,29 +442,23 @@
     {
       "key": "music_aliases",
       "type": "list",
-      "label": { "ru": "Свои фразы для музыки", "en": "Your phrases for music" },
+      "label": { "ru": "Сохранённая музыка", "en": "Saved music" },
+      "hint": {
+        "ru": "Скажите «включи плейлист любимый» (или альбом, песню): сохранённое с этим именем включится без поиска. Имя «спокойная» включает «включи спокойную музыку».",
+        "en": "Say “play the playlist favourite” (or album, song): the saved one with that name plays without a search. The name “calm” plays on “play calm music”."
+      },
       "fields": [
         {
           "key": "phrases",
           "type": "string",
-          "label": { "ru": "Фразы (через запятую), например: включи любимый плейлист", "en": "Phrases (comma-separated), e.g. play my favourite playlist" }
+          "label": { "ru": "Как называете (через запятую), например: любимый, утренний", "en": "What you call it (comma-separated), e.g. favourite, morning" }
         },
         {
           "key": "link",
           "type": "string",
-          "label": { "ru": "Ссылка Spotify на песню, альбом или плейлист", "en": "Spotify link to a song, album or playlist" }
+          "label": { "ru": "Ссылка Spotify на плейлист, альбом или песню, или ID плейлиста", "en": "Spotify link to a playlist, album or song, or a playlist ID" }
         }
       ]
-    },
-    {
-      "key": "calm",
-      "type": "string",
-      "label": { "ru": "Спокойная музыка", "en": "Calm music" },
-      "hint": {
-        "ru": "Ссылка Spotify на плейлист или слова для поиска. Пусто: поиск плейлиста «calm».",
-        "en": "A Spotify playlist link or search words. Empty: a search for a “calm” playlist."
-      },
-      "default": ""
     }
   ]
 }

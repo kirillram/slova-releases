@@ -2,23 +2,31 @@
   "$schema": "../plugin.schema.json",
   "id": "wikipedia",
   "name": { "ru": "Википедия", "en": "Wikipedia" },
-  "version": "1.0.1",
-  "minSlova": "1.0.11",
+  "version": "1.0.0",
+  "minSlova": "2.0.0",
   "description": {
-    "ru": "Коротко отвечает на «что такое…» и «кто такой…» по статье из Википедии.",
+    "ru": "Находит краткие ответы в Википедии.",
     "en": "Answers \"what is…\" and \"who is…\" with the start of a Wikipedia article."
   },
-  "icon": "book",
+  "icon": "brand-wikipedia",
+  "author": { "name": "kirillram", "url": "https://github.com/kirillram" },
+  "changes": { "ru": "Карточка со ссылкой на статью; язык Википедии выбирается по фразе, а не по буквам запроса", "en": "A card linking to the article; the phrase selects Wikipedia’s language, not the query’s letters" },
   "permissions": {
-    "fetch": ["ru.wikipedia.org", "en.wikipedia.org"]
+    "fetch": ["ru.wikipedia.org", "en.wikipedia.org"],
+    "open": ["ru.wikipedia.org", "en.wikipedia.org"]
+  },
+  "card": {
+    "background": "#ffffff",
+    "buttons": { "color": "#54595d", "fill": true }
   },
   "actions": {
     "term_search": {
       "title": { "ru": "Что такое…", "en": "What is…" },
       "description": {
-        "ru": "Находит статью в Википедии и показывает её первые предложения.",
+        "ru": "Показывает начало статьи из Википедии.",
         "en": "Finds a Wikipedia article and shows its first sentences."
       },
+      "prompt": { "ru": "Скажите слово или имя", "en": "Say a word or a name" },
       "icon": "book",
       "params": {
         "type": "object",

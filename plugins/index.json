@@ -2,29 +2,111 @@
   "version": 1,
   "plugins": [
     {
+      "id": "currency",
+      "name": {
+        "ru": "Курсы валют",
+        "en": "Exchange rates"
+      },
+      "description": {
+        "ru": "Показывает курсы валют к рублю и их изменение за день.",
+        "en": "The Bank of Russia's ruble rates for today, with the change since yesterday."
+      },
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
+      "icon": "currency-dollar",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Автор на странице плагина",
+        "en": "The plugin's page names its author"
+      },
+      "permissions": {
+        "fetch": [
+          "www.cbr-xml-daily.ru"
+        ]
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "10105abdc73397e3b41537a8d770d63b2c5ed5ef009acd7d2f15155234f58222"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "a11927c22dec5e78ec6936379cb81add73417393649a543f5c3d5abc488e888f"
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "name": {
+        "ru": "Google",
+        "en": "Google"
+      },
+      "description": {
+        "ru": "Открывает поиск, картинки и карты Google в браузере.",
+        "en": "Opens Google search, images or maps in the browser for what you said."
+      },
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
+      "icon": "brand-google",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Автор на странице плагина",
+        "en": "The plugin's page names its author"
+      },
+      "permissions": {
+        "open": [
+          "www.google.com"
+        ]
+      },
+      "files": [
+        {
+          "path": "plugin.json",
+          "sha256": "277fe1a8c2bf0f3a02d4087ce1db94edd424bbe555a7d25ca8863b0e5f44f780"
+        },
+        {
+          "path": "plugin.ts",
+          "sha256": "414d04dcb29a38ab29e50fec0a7330ff0d13950459c52c6bdc19451c7eaab06d"
+        }
+      ]
+    },
+    {
       "id": "shortcuts",
       "name": {
         "ru": "Быстрые команды",
         "en": "Shortcuts"
       },
       "description": {
-        "ru": "Запускает быструю команду из одной папки, когда вы говорите её название. Пока в настройках не указана папка, плагин ничего не запускает.",
-        "en": "Runs a shortcut from one Shortcuts folder when you say its name. It runs nothing until you name the folder in its settings."
+        "ru": "Запускает быстрые команды из выбранных папок.",
+        "en": "Runs a shortcut from the chosen Shortcuts folders when you say its name. It runs nothing until you choose folders in its settings."
       },
-      "version": "1.0.3",
-      "minSlova": "1.0.11",
-      "icon": "rocket",
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
+      "icon": "brand-shortcuts",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Команды из выбранных папок видны в списке команд. Теперь можно сказать «включи» и название команды",
+        "en": "Shortcuts from your chosen folders appear in the command list. Say “turn on” followed by a shortcut’s name to run it"
+      },
       "permissions": {
         "shortcuts": true
       },
       "files": [
         {
           "path": "plugin.json",
-          "sha256": "14d99f640dae004d3185d923b9fc06364f0165304e7dd9c446ac750b97bc702c"
+          "sha256": "a5963e0a614987d8dfb68d1a01782a5ce386ac8cb2ef033c0c9f79fcca78d9d4"
         },
         {
           "path": "plugin.ts",
-          "sha256": "7adf486d162ab858456e77968ec77c864be3d7533d1da6e21e8b9b6dba000322"
+          "sha256": "60e3309f8847d7b915236b8d841ad13d2e5708ac3d8f55c1fbcbf777320bc138"
         }
       ]
     },
@@ -35,15 +117,24 @@
         "en": "Spotify"
       },
       "description": {
-        "ru": "Музыка в Spotify: включить, пауза, треки, песня или плейлист по названию, музыка на колонке по её имени. Нужен свой Client ID и вход в Spotify. AppleScript нужен для запасного пути: когда Spotify по сети не может (нет активного устройства или вход не выполнен), плагин управляет приложением Spotify на этом Mac.",
-        "en": "Spotify: play, pause, skip, a song or playlist by name, music on a speaker by its nickname. Needs your own Client ID and a Spotify sign-in. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
+        "ru": "Управляет музыкой в Spotify.",
+        "en": "Spotify: play, pause, skip, a song or playlist by name or from your saved ones, music on a speaker by its nickname. A player card with the cover and buttons shows what plays. AppleScript is the fallback: when the Web API can't do it (no active device, not signed in), the plugin controls the Spotify app on this Mac."
       },
-      "version": "1.0.2",
-      "minSlova": "1.0.11",
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
       "icon": "brand-spotify",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Карточка плеера с кнопками, лайки, перемешивание, повтор, громкость, сохранённая музыка по имени и шаги настройки на странице плагина",
+        "en": "A player card with buttons, likes, shuffle, repeat, volume, saved music by name, and setup steps on the plugin's page"
+      },
       "permissions": {
         "fetch": [
-          "api.spotify.com"
+          "api.spotify.com",
+          "i.scdn.co"
         ],
         "oauth": true,
         "oauthHosts": [
@@ -54,11 +145,11 @@
       "files": [
         {
           "path": "plugin.json",
-          "sha256": "0b8fd19e28880ba7124eb853669ff423bfe06fd8394a282135fa65f1bb08a540"
+          "sha256": "9fb6f1588c04ba5b34ec77fa3a4c5c6db5aa92dab9f45715dd92a0ee9d48592b"
         },
         {
           "path": "plugin.ts",
-          "sha256": "552b3b38ebd9f05a51104c26e6fcae226233c30bb5a53d062516ea92e1d5af9d"
+          "sha256": "60774bbb58dd38dce8fc2088109725a5ac2cb236ff09cd2f8ba5f521dda3aa18"
         }
       ]
     },
@@ -69,26 +160,35 @@
         "en": "Weather"
       },
       "description": {
-        "ru": "Погода сейчас и на завтра по данным Open-Meteo, без ключа.",
+        "ru": "Показывает погоду сейчас, на сегодня и завтра.",
         "en": "The weather now and tomorrow from Open-Meteo, no key needed."
       },
-      "version": "1.0.2",
-      "minSlova": "1.0.11",
-      "icon": "cloud",
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
+      "icon": "brand-weather",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Карточка в стиле «Погоды», погода там, где этот Мак, и города в любом падеже",
+        "en": "An Apple Weather style card, the weather where this Mac is, and city names understood in any case"
+      },
       "permissions": {
         "fetch": [
           "api.open-meteo.com",
           "geocoding-api.open-meteo.com"
-        ]
+        ],
+        "location": true
       },
       "files": [
         {
           "path": "plugin.json",
-          "sha256": "9b73d8988bb4e176b0c9f806aa6202c55270cf9da87758a9207492ab3a6243d8"
+          "sha256": "1e785d2ca7f264ec1451299dee2c81c8bb34de9bafa62aca6363ec0bf61d754c"
         },
         {
           "path": "plugin.ts",
-          "sha256": "63cac60873cf4163602a74eb76a62e26e5c4c0926b046b33a7b6f2868b7fee46"
+          "sha256": "155f2ac7fc7ebb23ee5c97efa7a50f5174826a3df10198b46ee83520278fad66"
         }
       ]
     },
@@ -99,14 +199,26 @@
         "en": "Wikipedia"
       },
       "description": {
-        "ru": "Коротко отвечает на «что такое…» и «кто такой…» по статье из Википедии.",
+        "ru": "Находит краткие ответы в Википедии.",
         "en": "Answers \"what is…\" and \"who is…\" with the start of a Wikipedia article."
       },
-      "version": "1.0.1",
-      "minSlova": "1.0.11",
-      "icon": "book",
+      "version": "1.0.0",
+      "minSlova": "2.0.0",
+      "icon": "brand-wikipedia",
+      "author": {
+        "name": "kirillram",
+        "url": "https://github.com/kirillram"
+      },
+      "changes": {
+        "ru": "Карточка со ссылкой на статью; язык Википедии выбирается по фразе, а не по буквам запроса",
+        "en": "A card linking to the article; the phrase selects Wikipedia’s language, not the query’s letters"
+      },
       "permissions": {
         "fetch": [
+          "ru.wikipedia.org",
+          "en.wikipedia.org"
+        ],
+        "open": [
           "ru.wikipedia.org",
           "en.wikipedia.org"
         ]
@@ -114,11 +226,11 @@
       "files": [
         {
           "path": "plugin.json",
-          "sha256": "42dd6d2d4983d6d8a45234528ba476fc79618c60511f9b97c06e750e88a8d538"
+          "sha256": "b9b3fe86582ac1a7c2f27c2ae999b14dedeff65010f05afd4aaa4739802d24f6"
         },
         {
           "path": "plugin.ts",
-          "sha256": "03c2ca847e5f8b888911f0788f623c5b9393b3ce98d6b342989be421e006a58d"
+          "sha256": "4051e554087abc4f8b6b13d054f80a027264b6fccdfc4de29c0fc69214e177fc"
         }
       ]
     }

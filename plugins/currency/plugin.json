@@ -1,0 +1,71 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "currency",
+  "name": { "ru": "Курсы валют", "en": "Exchange rates" },
+  "version": "1.0.0",
+  "minSlova": "2.0.0",
+  "description": {
+    "ru": "Показывает курсы валют к рублю и их изменение за день.",
+    "en": "The Bank of Russia's ruble rates for today, with the change since yesterday."
+  },
+  "icon": "currency-dollar",
+  "author": { "name": "kirillram", "url": "https://github.com/kirillram" },
+  "changes": { "ru": "Автор на странице плагина", "en": "The plugin's page names its author" },
+  "permissions": {
+    "fetch": ["www.cbr-xml-daily.ru"]
+  },
+  "actions": {
+    "currency_rate": {
+      "title": { "ru": "Курс валюты", "en": "Exchange rate" },
+      "description": {
+        "ru": "Показывает курс названной валюты или валют из настроек.",
+        "en": "The ruble rate of the named currency, or of the currencies from the settings."
+      },
+      "icon": "coin",
+      "params": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "The currency as spoken («доллара», «евро», «юаня») or its code (USD); empty for the usual list"
+          }
+        }
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "курс {currency}",
+          "какой курс {currency}",
+          "какой сейчас курс {currency}",
+          "курс валюты {currency}",
+          "курс валют",
+          "курсы валют",
+          "какой курс валют",
+          "курс рубля",
+          "курсы цб"
+        ],
+        "en": [
+          "exchange rate of {currency}",
+          "exchange rate for {currency}",
+          "rate of {currency}",
+          "exchange rates",
+          "currency rates",
+          { "phrase": "dollar rate", "args": { "currency": "USD" } },
+          { "phrase": "euro rate", "args": { "currency": "EUR" } }
+        ]
+      }
+    }
+  },
+  "settings": [
+    {
+      "key": "currencies",
+      "type": "string",
+      "label": { "ru": "Валюты в сводке", "en": "Currencies in the summary" },
+      "hint": {
+        "ru": "Коды через запятую, не больше трёх: их показывает «курсы валют».",
+        "en": "Codes, comma-separated, three at most: «exchange rates» shows these."
+      },
+      "default": "USD, EUR, CNY"
+    }
+  ]
+}

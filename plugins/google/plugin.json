@@ -1,0 +1,116 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "google",
+  "name": { "ru": "Google", "en": "Google" },
+  "version": "1.0.0",
+  "minSlova": "2.0.0",
+  "description": {
+    "ru": "Открывает поиск, картинки и карты Google в браузере.",
+    "en": "Opens Google search, images or maps in the browser for what you said."
+  },
+  "icon": "brand-google",
+  "author": { "name": "kirillram", "url": "https://github.com/kirillram" },
+  "changes": { "ru": "Автор на странице плагина", "en": "The plugin's page names its author" },
+  "permissions": {
+    "open": ["www.google.com"]
+  },
+  "actions": {
+    "google_search": {
+      "title": { "ru": "Поиск", "en": "Search" },
+      "description": {
+        "ru": "Ищет в Google.",
+        "en": "Opens a Google results page."
+      },
+      "prompt": { "ru": "Скажите, что найти", "en": "Say what to search for" },
+      "icon": "search",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "What to search the web for" }
+        },
+        "required": ["query"]
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "загугли {query}",
+          "погугли {query}",
+          "найди в интернете {query}",
+          "поищи в интернете {query}",
+          "найди в гугле {query}",
+          "поищи в гугле {query}",
+          "поищи {query}",
+          "найди {query}"
+        ],
+        "en": [
+          "google {query}",
+          "search for {query}",
+          "search the web for {query}"
+        ]
+      }
+    },
+    "google_images": {
+      "title": { "ru": "Картинки", "en": "Images" },
+      "description": {
+        "ru": "Ищет картинки в Google.",
+        "en": "Opens Google Images: what something looks like."
+      },
+      "prompt": { "ru": "Скажите, что показать", "en": "Say what to show" },
+      "icon": "photo",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "What the user wants to see pictures or photos of" }
+        },
+        "required": ["query"]
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "как выглядит {query}",
+          "как выглядят {query}",
+          "покажи картинки {query}",
+          "найди картинки {query}",
+          "покажи фото {query}"
+        ],
+        "en": [
+          "show pictures of {query}",
+          "show images of {query}",
+          "show photos of {query}",
+          "pictures of {query}"
+        ]
+      }
+    },
+    "google_maps": {
+      "title": { "ru": "Карты", "en": "Maps" },
+      "description": {
+        "ru": "Показывает место на Google Картах.",
+        "en": "Opens a place on Google Maps."
+      },
+      "prompt": { "ru": "Скажите, какое место найти", "en": "Say the place to find" },
+      "icon": "map-pin",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "A place, address or what to find nearby, or where to get to" }
+        },
+        "required": ["query"]
+      },
+      "llm": true,
+      "phrases": {
+        "ru": [
+          "где находится {query}",
+          "где находятся {query}",
+          "покажи на карте {query}",
+          "найди на карте {query}"
+        ],
+        "en": [
+          "where is {query}",
+          "show on the map {query}",
+          "find on the map {query}",
+          "map of {query}"
+        ]
+      }
+    }
+  }
+}
